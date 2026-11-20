@@ -3,18 +3,22 @@ from pathlib import Path
 
 import torch
 from torch import nn
+from tqdm.auto import tqdm
 
 from src.data.dataset import create_data_loaders
 from src.models.character_cnn import CharacterCNN
 
 
-def train_epoch(model, loader, criterion, optimizer, device) -> tuple[float, float]:
+def train_epoch(
+    model, loader, criterion, optimizer, device, description: str
+) -> tuple[float, float]:
     model.train()
     total_loss = 0.0
     correct = 0
     total = 0
 
-    for images, labels in loader:
+    progress = tqdm(loader, desc=description, unit="batch")
+    for images, labels in progress:
         images = images.to(device)
         labels = labels.to(device)
 
@@ -27,18 +31,25 @@ def train_epoch(model, loader, criterion, optimizer, device) -> tuple[float, flo
         total_loss += loss.item() * labels.size(0)
         correct += (logits.argmax(dim=1) == labels).sum().item()
         total += labels.size(0)
+        progress.set_postfix(
+            loss=f"{total_loss / total:.4f}",
+            acc=f"{correct / total:.2%}",
+        )
 
     return total_loss / total, correct / total
 
 
 @torch.no_grad()
-def evaluate(model, loader, criterion, device) -> tuple[float, float]:
+def evaluate(
+    model, loader, criterion, device, description: str
+) -> tuple[float, float]:
     model.eval()
     total_loss = 0.0
     correct = 0
     total = 0
 
-    for images, labels in loader:
+    progress = tqdm(loader, desc=description, unit="batch")
+    for images, labels in progress:
         images = images.to(device)
         labels = labels.to(device)
         logits = model(images)
@@ -47,6 +58,10 @@ def evaluate(model, loader, criterion, device) -> tuple[float, float]:
         total_loss += loss.item() * labels.size(0)
         correct += (logits.argmax(dim=1) == labels).sum().item()
         total += labels.size(0)
+        progress.set_postfix(
+            loss=f"{total_loss / total:.4f}",
+            acc=f"{correct / total:.2%}",
+        )
 
     return total_loss / total, correct / total
 
@@ -80,10 +95,19 @@ def main() -> None:
 
     for epoch in range(1, args.epochs + 1):
         train_loss, train_accuracy = train_epoch(
-            model, train_loader, criterion, optimizer, device
+            model,
+            train_loader,
+            criterion,
+            optimizer,
+            device,
+            description=f"Train {epoch}/{args.epochs}",
         )
         test_loss, test_accuracy = evaluate(
-            model, test_loader, criterion, device
+            model,
+            test_loader,
+            criterion,
+            device,
+            description=f"Eval  {epoch}/{args.epochs}",
         )
         print(
             f"Epoch {epoch}/{args.epochs} | "
