@@ -10,14 +10,16 @@ CLASSES = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 SAMPLE_SIZE = 28
 
 
+def orient_emnist_image(image):
+    return transforms.functional.rotate(
+        transforms.functional.hflip(image), -90
+    )
+
+
 def emnist_transform():
     return transforms.Compose(
         [
-            transforms.Lambda(
-                lambda image: transforms.functional.rotate(
-                    transforms.functional.hflip(image), -90
-                )
-            ),
+            orient_emnist_image,
             transforms.ToTensor(),
             transforms.Normalize((0.5,), (0.5,)),
         ]
