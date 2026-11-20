@@ -136,7 +136,9 @@ Using HASYv2 alone is appropriate for a symbol recognizer when the desired class
 
 ## Getting Started
 
-Create a virtual environment and install the dependencies:
+For environment setup, training, prediction, and guidance on reading the reported metrics, see [Training and Usage Commands](COMMANDS.md).
+
+Quick start: create a virtual environment and install the dependencies:
 
 ```bash
 python -m venv .venv
