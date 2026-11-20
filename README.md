@@ -27,6 +27,48 @@ This repository is currently in the research and setup phase. The recognition mo
 5. Assemble the predictions into text.
 6. Save the generated content as a Markdown file.
 
+## Project Structure
+
+The initial implementation is organized around the single-character recognition pipeline:
+
+```text
+OCR/
+├── data/
+│   ├── raw/                 # Original handwritten datasets
+│   ├── processed/           # Normalized character images
+│   └── splits/              # Train, validation, and test metadata
+├── src/
+│   ├── data/
+│   │   ├── dataset.py       # Dataset loading and labels
+│   │   ├── preprocessing.py # Resize, grayscale, and normalization
+│   │   └── augmentation.py  # Controlled image transformations
+│   ├── models/
+│   │   └── character_cnn.py # Single-character classifier
+│   ├── training/
+│   │   ├── train.py         # Training entry point
+│   │   └── evaluate.py      # Metrics and reporting
+│   └── inference/
+│       └── predict.py       # Load a model and recognize one image
+├── models/
+│   └── .gitkeep             # Trained model artifacts
+├── notebooks/
+│   └── experiments.ipynb    # Dataset and model experiments
+├── tests/
+│   ├── test_preprocessing.py
+│   ├── test_dataset.py
+│   └── test_predict.py
+├── configs/
+│   └── default.yaml         # Dataset and training parameters
+├── scripts/
+│   └── prepare_data.py      # Dataset preparation entry point
+├── requirements.txt
+├── pyproject.toml
+├── README.md
+└── LICENSE
+```
+
+The recognizer will start with fixed-size grayscale images, such as `28x28` pixels, and a CNN trained on a standard character dataset. Keeping dataset, preprocessing, model, training, evaluation, and inference responsibilities separate will make the recognizer reusable when full-page OCR is added.
+
 ## Technology
 
 The final implementation and framework have not been selected. Candidate components include a neural-network framework for training and model inference, and an image-processing library for scanning and character segmentation.
