@@ -8,7 +8,7 @@ OCR is an experimental project focused on detecting handwritten characters on pa
 
 **Early development**
 
-This repository is currently in the research and setup phase. The recognition model, training pipeline, and image-processing workflow have not been implemented yet.
+The first single-character recognizer is implemented. It currently trains a convolutional neural network on the EMNIST `byclass` split, supports 62 alphanumeric labels, and provides a command-line inference script.
 
 ## Project Goals
 
@@ -125,7 +125,7 @@ Using HASYv2 alone is appropriate for a symbol recognizer when the desired class
 
 ## Roadmap
 
-- [ ] Define the project structure
+- [x] Define the project structure
 - [ ] Collect and prepare a handwritten-character dataset
 - [ ] Build a character preprocessing pipeline
 - [ ] Train an initial character-recognition model
@@ -136,7 +136,33 @@ Using HASYv2 alone is appropriate for a symbol recognizer when the desired class
 
 ## Getting Started
 
-The application is not ready to run yet. Development setup, training instructions, and usage examples will be added after the initial implementation is available.
+Create a virtual environment and install the dependencies:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Train the recognizer:
+
+```bash
+python -m src.training.train --epochs 10 --batch-size 128
+```
+
+EMNIST is downloaded automatically into `data/EMNIST`. The best model is saved to `models/character_cnn.pt`.
+
+Recognize an image containing one centered character:
+
+```bash
+python -m src.inference.predict path/to/character.png --model models/character_cnn.pt
+```
+
+Run the local tests:
+
+```bash
+pytest -q
+```
 
 ## Contributing
 
