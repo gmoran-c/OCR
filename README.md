@@ -73,6 +73,56 @@ The recognizer will start with fixed-size grayscale images, such as `28x28` pixe
 
 The final implementation and framework have not been selected. Candidate components include a neural-network framework for training and model inference, and an image-processing library for scanning and character segmentation.
 
+## Recognition Dataset
+
+The initial recognizer can use **EMNIST** for handwritten digits and Latin letters, or **HASYv2** for handwritten symbols.
+
+### EMNIST
+
+Torchvision provides EMNIST directly:
+
+```python
+from torchvision.datasets import EMNIST
+from torchvision import transforms
+
+transform = transforms.Compose([
+    transforms.ToTensor(),
+])
+
+train_dataset = EMNIST(
+    root="./data",
+    split="byclass",
+    train=True,
+    download=True,
+    transform=transform,
+)
+```
+
+The `byclass` split provides 62 classes: digits (`0-9`), uppercase letters (`A-Z`), and lowercase letters (`a-z`). It does not provide the requested punctuation or symbol classes.
+
+### HASYv2
+
+HASYv2 contains 369 handwritten symbol classes and is useful for recognizing mathematical and special symbols. It is not currently provided as a built-in Torchvision dataset, so it must be downloaded separately and loaded from the local dataset files.
+
+HASYv2 is not a guaranteed source for every requested ASCII character. The project must use its class metadata to map class IDs to actual symbols and verify that the following targets are present:
+
+- Quotation marks: `"` and `'`
+- Arithmetic symbols: `*`, `+`, `-`, `/`
+- Brackets: `(`, `)`, `[`, `]`, `{`, `}`
+
+The final implementation should expose a single label table containing only the symbols supported by the recognizer. For example:
+
+```python
+CLASSES = [
+    "\"", "'", "*", "+", "-", "/",
+    "(", ")", "[", "]", "{", "}",
+]
+```
+
+Preprocessing for HASYv2 should include grayscale conversion, resizing to a consistent image shape, normalization, and review of the dataset's image orientation. A custom `Dataset` or PyTorch `ImageFolder`-style loader can then feed its selected symbols into the character CNN.
+
+Using HASYv2 alone is appropriate for a symbol recognizer when the desired classes are confirmed in the dataset. For complete alphanumeric and symbol recognition, combine HASYv2 with a dataset such as EMNIST and merge only the unique, normalized class labels.
+
 ## Roadmap
 
 - [ ] Define the project structure
