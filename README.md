@@ -2,6 +2,9 @@
 
 > Handwritten character recognition for converting scanned text into digital Markdown.
 
+> [!WARNING]
+> **Work in Progress:** This repository is under active development and is not yet feature-complete or production-ready.
+
 OCR is an experimental project focused on detecting handwritten characters on paper and turning them into editable text. The first milestone is to build a neural network that recognizes individual handwritten characters and maps them to their digital ASCII representation.
 
 ## Status
